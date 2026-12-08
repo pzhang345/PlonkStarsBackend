@@ -99,16 +99,38 @@ def get_avatar(user):
         ret = [user.to_json() for user in users]
         return jsonify(ret),200
 
-@account_bp.route("/coins", methods=["GET"])
-@login_required()
-def get_coins(user):
+def _get_or_create_coins(user):
     coins = UserCoins.query.filter_by(user_id=user.id).first()
     if not coins:
         # Create new entry with default coins (assumed 0)
         coins = UserCoins(user_id=user.id, coins=0)
         db.session.add(coins)
         db.session.commit()
-    
+    return coins
+
+@account_bp.route("/coins", methods=["GET"])
+@login_required()
+def get_coins(user):
+    coins = _get_or_create_coins(user)
     return jsonify({
         "coins": coins.coins,
     }), 200
+
+@account_bp.route("/me", methods=["GET"])
+@login_required()
+def get_me(user):
+    data = user.to_json()
+    data["coins"] = _get_or_create_coins(user).coins
+    data["is_new"] = user.is_new
+    return jsonify(data), 200
+
+@account_bp.route("/new", methods=["GET","POST"])
+@login_required()
+def get_new(user):
+    if request.method == "GET":
+        return jsonify({"is_new": user.is_new}), 200
+    elif request.method == "POST":
+        user.is_new = False
+        db.session.commit()
+        return jsonify({"is_new": False}), 200
+    

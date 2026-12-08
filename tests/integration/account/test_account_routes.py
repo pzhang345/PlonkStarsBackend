@@ -372,3 +372,31 @@ def test_coins_returns_existing_balance(client):
     assert response.get_json() == {"coins": 250}
     # No duplicate row should have been created.
     assert UserCoins.query.filter_by(user_id=user.id).count() == 1
+
+
+# ---------------------------------------------------------------------------
+# GET /me
+# ---------------------------------------------------------------------------
+
+def test_me_returns_username_cosmetics_coins_and_is_new(client):
+    user = make_user(username="me_user")
+    _give_coins_and_cosmetics(user, coins=42)
+
+    response = client.get("/api/account/me", headers=auth_header(user))
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["username"] == "me_user"
+    assert body["user_cosmetics"] == user.to_json()["user_cosmetics"]
+    assert body["coins"] == 42
+    assert body["is_new"] is True
+
+
+def test_me_creates_coins_row_if_missing(client):
+    user = make_user(username="me_no_coins")
+
+    response = client.get("/api/account/me", headers=auth_header(user))
+
+    assert response.status_code == 200
+    assert response.get_json()["coins"] == 0
+    assert UserCoins.query.filter_by(user_id=user.id).count() == 1

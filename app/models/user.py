@@ -9,6 +9,7 @@ class User(db.Model):
     username = Column(String(50), unique=True, nullable=False)
     password = Column(String(70), nullable=False)
     is_admin = Column(Boolean, nullable=False, default=False)
+    is_new = Column(Boolean, nullable=False, default=True)
 
     guess = db.relationship("Guess", backref="user", cascade="all,delete", passive_deletes=True)
     sessions = db.relationship("Session",backref="host",cascade="all,delete", passive_deletes=True)
