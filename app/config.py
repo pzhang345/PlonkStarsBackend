@@ -47,7 +47,11 @@ class Config:
     AUTO_CREATE_ALL = True
     REGISTER_CLI = True
 
-    SOCKETIO_MESSAGE_QUEUE = REDIS_SSL_URL
+    # Not REDIS_SSL_URL: Celery accepts ssl_cert_reqs=CERT_NONE, but redis-py
+    # (used by Socket.IO's RedisManager) only accepts none/optional/required.
+    # With CERT_NONE every connect raises RedisError and Socket.IO's pubsub
+    # thread retries in a tight loop, flooding logs and stalling the worker.
+    SOCKETIO_MESSAGE_QUEUE = REDIS_URL + "/0?ssl_cert_reqs=none" if REDIS_URL.startswith("rediss://") else REDIS_URL
 
     if os.environ.get("DOCKER_CONTAINER") == "true" and SQLALCHEMY_DATABASE_URI:
         SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace("localhost", "host.docker.internal")
