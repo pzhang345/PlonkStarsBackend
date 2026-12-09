@@ -5,6 +5,7 @@ from flask import request, redirect, url_for, flash, session
 from sqlalchemy import inspect
 from flask_admin.contrib.sqla import ModelView
 from flask_admin import Admin, AdminIndexView, expose
+from flask_admin.theme import Bootstrap4Theme
 from api.account.routes import bcrypt
 
 from models.db import db
@@ -52,6 +53,6 @@ class MyAdminIndexView(AdminIndexView):
         return redirect(url_for('admin.index'))
 
 
-admin = Admin(name="My Admin Panel",index_view=MyAdminIndexView(),template_mode="bootstrap4")
+admin = Admin(name="My Admin Panel",index_view=MyAdminIndexView(),theme=Bootstrap4Theme())
 for model in db.Model.__subclasses__():
     admin.add_view(ChildView(model))
