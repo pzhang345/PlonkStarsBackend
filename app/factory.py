@@ -18,7 +18,7 @@ from api.routes import api_bp
 from api.socket import register_sockets
 from cli.cli import register_commands
 from config import Config
-from fsocket import ThrottledRedisManager, socketio
+from fsocket import socketio
 from mail.mail import mail
 from models.db import db
 from my_celery.base_celery import init_celery
@@ -65,17 +65,7 @@ def create_app(config_object=Config):
         # in-memory manager. Popping it first forces a clean rebuild from
         # whatever message_queue we pass now.
         socketio.server_options.pop("client_manager", None)
-        message_queue = app.config.get("SOCKETIO_MESSAGE_QUEUE")
-        if message_queue and message_queue.startswith(("redis://", "rediss://")):
-            # Same manager flask_socketio would build (same channel), but with
-            # a pause between pubsub retries; see ThrottledRedisManager.
-            socketio.init_app(
-                app,
-                message_queue=message_queue,
-                client_manager=ThrottledRedisManager(message_queue, channel="flask-socketio"),
-            )
-        else:
-            socketio.init_app(app, message_queue=message_queue)
+        socketio.init_app(app, message_queue=app.config.get("SOCKETIO_MESSAGE_QUEUE"))
         register_sockets(socketio)
 
     app.register_blueprint(api_bp, url_prefix="/api")

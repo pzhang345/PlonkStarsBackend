@@ -1,5 +1,7 @@
 import eventlet
-eventlet.monkey_patch(socket=True)
+# time=True so library sleeps (e.g. python-socketio's Redis reconnect
+# backoff) yield to the eventlet hub instead of freezing the worker.
+eventlet.monkey_patch(socket=True, time=True)
 
 from factory import create_app
 from fsocket import socketio
