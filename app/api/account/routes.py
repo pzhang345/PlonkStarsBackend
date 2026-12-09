@@ -88,16 +88,18 @@ def get_profile(user):
     return jsonify(user.to_json()),200
 
 @account_bp.route("/avatar", methods=["GET"])
-@login_required()
-def get_avatar(user):
-    data = request.args
-    usernames = data.getlist("username")
+def get_avatar():
+    # Looking up other users' avatars is public (the tutorial uses it while logged out);
+    # asking for your own avatar, with no ?username=, still needs a login.
+    usernames = request.args.getlist("username")
     if len(usernames) == 0:
-        return jsonify(user.to_json()),200
-    else:
-        users = User.query.filter(User.username.in_(usernames))
-        ret = [user.to_json() for user in users]
-        return jsonify(ret),200
+        return _get_own_avatar()
+    users = User.query.filter(User.username.in_(usernames))
+    return jsonify([user.to_json() for user in users]),200
+
+@login_required()
+def _get_own_avatar(user):
+    return jsonify(user.to_json()),200
 
 def _get_or_create_coins(user):
     coins = UserCoins.query.filter_by(user_id=user.id).first()

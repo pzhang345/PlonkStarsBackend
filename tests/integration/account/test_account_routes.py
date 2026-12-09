@@ -345,6 +345,24 @@ def test_avatar_unknown_username_returns_empty_list_not_404(client):
     assert response.get_json() == []
 
 
+def test_avatar_username_lookup_works_without_login(client):
+    make_user(username="avatar_public_a")
+    make_user(username="avatar_public_b")
+
+    response = client.get("/api/account/avatar?username=avatar_public_a&username=avatar_public_b")
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert {entry["username"] for entry in body} == {"avatar_public_a", "avatar_public_b"}
+
+
+def test_avatar_no_username_without_login_is_rejected(client):
+    response = client.get("/api/account/avatar")
+
+    body = assert_json_error(response, 403)
+    assert body == {"error": "login required"}
+
+
 # ---------------------------------------------------------------------------
 # GET /coins
 # ---------------------------------------------------------------------------

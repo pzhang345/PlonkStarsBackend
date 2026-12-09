@@ -8,3 +8,4 @@ app/.env*
 .testmondata*
 htmlcov/
 *.pyc
+.claude
